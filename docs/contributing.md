@@ -38,7 +38,8 @@ create or move `v*` tags by hand.
 [trusted publishing](https://crates.io/docs/trusted-publishing), so no token is stored on GitHub. An owner
 sets it up once:
 
-1. publish the first version by hand: `cargo login`, then `cargo publish`;
+1. publish the first version by hand: `cargo login`, then
+   `cargo publish --features database-sqlite`;
 2. on crates.io, open the crate's *Settings → Trusted Publishing* and add this repository with the
    workflow `release.yml`;
 3. on GitHub, add the variable under *Settings → Secrets and variables → Actions → Variables*.
@@ -63,8 +64,9 @@ cargo test
 GitHub Actions (`.github/workflows/tests.yml`) runs them for every pull request and every push to `main`,
 with the oldest supported Rust and the newest, and checks the links in the documentation.
 
-The tests run on SQLite in memory and need no service. `cargo check` alone fails, because the framework
-needs a database driver and the application chooses it; the tests and the demo bring one.
+The tests run on SQLite in memory and need no service. The framework needs a
+database driver to compile, and the application chooses it, so build the crate alone with
+`cargo check --features database-sqlite`.
 
 ### The demo
 

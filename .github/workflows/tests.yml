@@ -49,5 +49,6 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: rustup toolchain install stable --profile minimal && rustup default stable
-      - run: cargo package --list --locked
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo package --features database-sqlite --locked
       - run: bash .github/scripts/check-links.sh

@@ -68,8 +68,8 @@ MIT, in a public repository.
 ## Checking a change
 
 1. Every change comes with a test. Then `cargo fmt`, `cargo clippy --all-targets -- -D warnings`, `cargo test`.
-   Plain `cargo check` fails: the framework needs a database driver, which only the tests and the demo
-   bring.
+   Plain `cargo check` fails: the framework needs a database driver, so add
+   `--features database-sqlite`.
 2. In tests, bind the HTTP fake to a variable (`let http = client::fake();`). Unbound, it ends at once and
    real requests go out.
 3. Look at the page with the demo, in English and from right to left:
