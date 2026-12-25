@@ -98,5 +98,10 @@ A change that people notice also changes, in the same commit:
 - the README, when it is a new feature;
 - the screenshots, when the page looks different.
 
-Commit messages follow Conventional Commits. A breaking change is `feat!:` or `fix!:` and gets a line on
-how to upgrade in the changelog.
+## Releasing
+
+Releases are automatic, so the commit prefix is the release decision: `feat:` raises the minor version,
+`fix:` / `perf:` / `refactor:` the patch, and `docs:` / `chore:` / `ci:` / `style:` / `test:` alone release
+nothing. A breaking change is `feat!:` or `fix!:` and gets a line on how to upgrade in the changelog. Keep
+the notes under a heading that starts with `## Unreleased`; the workflow renames it. Never create or move
+`v*` tags by hand. The details are in `docs/contributing.md`.

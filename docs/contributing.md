@@ -16,6 +16,33 @@ cargo run -- status:skill --force      # when you installed the skill
 Read [CHANGELOG.md](../CHANGELOG.md) first. While the version is `0.x`, a new minor version may change
 names. To stay on one version, add `tag = ".."` or `rev = ".."` to the dependency.
 
+## Releases
+
+**Releases are automatic.** When the tests of a push to `main` pass, the *Release* workflow
+(`.github/workflows/release.yml`) reads the commit messages since the last tag. When they call for a new
+version, it writes it into `Cargo.toml` and the changelog, tags it and creates a GitHub Release with
+notes:
+
+| Commits since the last release | Next version |
+| --- | --- |
+| `feat!:` / `fix!:` (any `type!:`) or a `BREAKING CHANGE` line in the body | minor while the version is `0.x`, then major |
+| `feat:` | minor, e.g. `v0.2.0` |
+| `fix:`, `perf:`, `refactor:`, `revert:` | patch, e.g. `v0.1.1` |
+| only `docs:`, `chore:`, `ci:`, `style:`, `test:` | no release |
+
+To force a release, open *Actions → Release → Run workflow* and choose `patch`, `minor` or `major`. Never
+create or move `v*` tags by hand.
+
+**crates.io.** The workflow also publishes on crates.io when the repository variable
+`PUBLISH_TO_CRATES_IO` is `true`. It uses
+[trusted publishing](https://crates.io/docs/trusted-publishing), so no token is stored on GitHub. An owner
+sets it up once:
+
+1. publish the first version by hand: `cargo login`, then `cargo publish`;
+2. on crates.io, open the crate's *Settings → Trusted Publishing* and add this repository with the
+   workflow `release.yml`;
+3. on GitHub, add the variable under *Settings → Secrets and variables → Actions → Variables*.
+
 ## Contributing
 
 Issues and pull requests are welcome on
@@ -32,6 +59,9 @@ cargo fmt --check
 cargo clippy --all-targets -- -D warnings
 cargo test
 ```
+
+GitHub Actions (`.github/workflows/tests.yml`) runs them for every pull request and every push to `main`,
+with the oldest supported Rust and the newest, and checks the links in the documentation.
 
 The tests run on SQLite in memory and need no service. `cargo check` alone fails, because the framework
 needs a database driver and the application chooses it; the tests and the demo bring one.

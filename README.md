@@ -1,5 +1,7 @@
 # Laravel for Rust System Status
 
+[![Tests](https://github.com/TechnoBase-krd/laravel-rust-system-status/actions/workflows/tests.yml/badge.svg)](https://github.com/TechnoBase-krd/laravel-rust-system-status/actions/workflows/tests.yml)
+[![Latest release](https://img.shields.io/github/v/release/TechnoBase-krd/laravel-rust-system-status)](https://github.com/TechnoBase-krd/laravel-rust-system-status/releases)
 [![Rust 1.99+](https://img.shields.io/badge/rust-1.99%2B-orange.svg)](Cargo.toml)
 [![Laravel for Rust 0.5](https://img.shields.io/badge/laravel--rust-0.5-red.svg)](https://laravel.com/rust/docs)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
@@ -194,7 +196,7 @@ integration to read.
 | [Commands and tables](docs/reference.md) | every command, route and database table |
 | [Troubleshooting](docs/troubleshooting.md) | common problems and fixes |
 | [Differences from the PHP package](docs/differences.md) | for those who know the PHP package |
-| [Upgrading and contributing](docs/contributing.md) | upgrades, tests, the demo |
+| [Upgrading and contributing](docs/contributing.md) | upgrades, releases, tests, the demo |
 
 ## Common commands
 
