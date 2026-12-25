@@ -2,6 +2,7 @@
 
 [![Tests](https://github.com/TechnoBase-krd/laravel-rust-system-status/actions/workflows/tests.yml/badge.svg)](https://github.com/TechnoBase-krd/laravel-rust-system-status/actions/workflows/tests.yml)
 [![Latest release](https://img.shields.io/github/v/release/TechnoBase-krd/laravel-rust-system-status)](https://github.com/TechnoBase-krd/laravel-rust-system-status/releases)
+[![crates.io](https://img.shields.io/crates/v/laravel-rust-system-status.svg)](https://crates.io/crates/laravel-rust-system-status)
 [![Rust 1.99+](https://img.shields.io/badge/rust-1.99%2B-orange.svg)](Cargo.toml)
 [![Laravel for Rust 0.5](https://img.shields.io/badge/laravel--rust-0.5-red.svg)](https://laravel.com/rust/docs)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
@@ -59,7 +60,7 @@ Redis is optional. Details are in [Installation](docs/installation.md#requiremen
 
 ```toml
 [dependencies]
-laravel-rust-system-status = { git = "https://github.com/TechnoBase-krd/laravel-rust-system-status" }
+laravel-rust-system-status = "0.1"
 ```
 
 **2. Register it** in `src/app.rs`, say what it watches and who may open it:

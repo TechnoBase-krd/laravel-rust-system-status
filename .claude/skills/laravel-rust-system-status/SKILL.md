@@ -100,8 +100,11 @@ A change that people notice also changes, in the same commit:
 
 ## Releasing
 
-Releases are automatic, so the commit prefix is the release decision: `feat:` raises the minor version,
-`fix:` / `perf:` / `refactor:` the patch, and `docs:` / `chore:` / `ci:` / `style:` / `test:` alone release
-nothing. A breaking change is `feat!:` or `fix!:` and gets a line on how to upgrade in the changelog. Keep
-the notes under a heading that starts with `## Unreleased`; the workflow renames it. Never create or move
-`v*` tags by hand. The details are in `docs/contributing.md`.
+Every push to `main` releases itself once its tests pass, on GitHub and on crates.io. The commit messages
+decide the version: `feat:` raises the minor one; `fix:` / `perf:` / `refactor:`, or a message without a type
+that changes packaged files (`src`, `database`, `lang`, `public`, `resources`, `build.rs`, `Cargo.toml`), the
+patch. `docs:` / `chore:` / `ci:` / `style:` / `test:` / `build:` alone release nothing. A breaking change is
+`feat!:` or `fix!:` and gets a line on how to upgrade in the changelog. Keep the notes under a heading that
+starts with `## Unreleased`; the workflow renames it. Never create or move `v*` tags by hand, and run
+`git pull` after a release, because the workflow commits the new version. The details are in
+`docs/contributing.md`.

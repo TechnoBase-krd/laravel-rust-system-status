@@ -14,7 +14,7 @@ cargo run -- status:skill --force      # when you installed the skill
 ```
 
 Read [CHANGELOG.md](../CHANGELOG.md) first. While the version is `0.x`, a new minor version may change
-names. To stay on one version, add `tag = ".."` or `rev = ".."` to the dependency.
+names. `cargo update` stays within one minor version.
 
 ## Releases
 
@@ -27,22 +27,21 @@ notes:
 | --- | --- |
 | `feat!:` / `fix!:` (any `type!:`) or a `BREAKING CHANGE` line in the body | minor while the version is `0.x`, then major |
 | `feat:` | minor, e.g. `v0.2.0` |
-| `fix:`, `perf:`, `refactor:`, `revert:` | patch, e.g. `v0.1.1` |
-| only `docs:`, `chore:`, `ci:`, `style:`, `test:` | no release |
+| `fix:`, `perf:`, `refactor:`, `revert:`, or a message without a type that changes the code | patch, e.g. `v0.1.1` |
+| only `docs:`, `chore:`, `ci:`, `style:`, `test:`, `build:`, or only documentation and tests | no release |
 
 To force a release, open *Actions → Release → Run workflow* and choose `patch`, `minor` or `major`. Never
-create or move `v*` tags by hand.
+create or move `v*` tags by hand. The workflow commits the new version to `main`, so run `git pull` before
+your next push.
 
 **crates.io.** The workflow also publishes on crates.io when the repository variable
 `PUBLISH_TO_CRATES_IO` is `true`. It uses
 [trusted publishing](https://crates.io/docs/trusted-publishing), so no token is stored on GitHub. An owner
 sets it up once:
 
-1. publish the first version by hand: `cargo login`, then
-   `cargo publish --features database-sqlite`;
-2. on crates.io, open the crate's *Settings → Trusted Publishing* and add this repository with the
+1. on crates.io, open the crate's *Settings → Trusted Publishing* and add this repository with the
    workflow `release.yml`;
-3. on GitHub, add the variable under *Settings → Secrets and variables → Actions → Variables*.
+2. on GitHub, add the variable under *Settings → Secrets and variables → Actions → Variables*.
 
 ## Contributing
 

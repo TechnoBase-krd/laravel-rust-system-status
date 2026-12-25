@@ -55,7 +55,7 @@ jobs:
           fi
           tag=$(bash .github/scripts/next-version.sh "$BUMP")
           if [ -z "$tag" ]; then
-            echo "No feat / fix / breaking commits since the last release: nothing to release."
+            echo "Nothing that is packaged changed since the last release: nothing to release."
             exit 0
           fi
           echo "Next version: $tag"
@@ -73,7 +73,7 @@ jobs:
           TAG: ${{ steps.version.outputs.tag }}
         run: |
           rustup toolchain install stable --profile minimal && rustup default stable
-          bash .github/scripts/set-version.sh "${TAG#v}"
+          bash .github/scripts/set-version.sh "${TAG#v}" "$RUNNER_TEMP/release-notes.md"
           if ! git diff --quiet; then
             git config user.name 'github-actions[bot]'
             git config user.email '41898282+github-actions[bot]@users.noreply.github.com'

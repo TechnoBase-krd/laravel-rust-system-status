@@ -24,6 +24,17 @@ section "Features" 'feat(\([^)]*\))?:'
 section "Fixes" '(fix|perf|refactor|revert)(\([^)]*\))?:'
 section "Other changes" '(docs|chore|ci|style|test|build)(\([^)]*\))?:'
 
+# Messages without a type.
+others=$(grep -vE $'\t''[a-z]+(\([^)]*\))?!?:' <<<"$log" || true)
+if [ -n "$others" ]; then
+    echo "### Changes"
+    echo
+    while IFS=$'\t' read -r sha subject; do
+        echo "- ${subject} (${sha})"
+    done <<<"$others"
+    echo
+fi
+
 if [ -n "$last" ]; then
     echo "**Full changes:** ${GITHUB_SERVER_URL:-https://github.com}/${GITHUB_REPOSITORY:-TechnoBase-krd/laravel-rust-system-status}/compare/${last}...${RELEASE_TAG:-HEAD}"
 fi

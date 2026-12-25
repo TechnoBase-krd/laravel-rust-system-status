@@ -19,7 +19,7 @@
 The crate's `redis` feature is on by default and only adds `RedisProbe`. Without Redis:
 
 ```toml
-laravel-rust-system-status = { git = "https://github.com/TechnoBase-krd/laravel-rust-system-status", default-features = false }
+laravel-rust-system-status = { version = "0.1", default-features = false }
 ```
 
 The crate is imported as `system_status`.
