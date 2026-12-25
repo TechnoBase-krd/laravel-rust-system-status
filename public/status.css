@@ -1618,6 +1618,7 @@ dialog.sst-sheet.is-open,
 
 .sst .sst-detail-message {
     --sst-tone: var(--sst-degraded);
+    margin-block-end: 1rem;
     padding: .65rem .85rem;
     border-radius: .5rem;
     color: color-mix(in oklab, var(--sst-tone) 65%, var(--sst-fg));

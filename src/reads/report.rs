@@ -308,10 +308,14 @@ impl Report {
                 "sla_tone": sla,
                 "met": self.with_target - self.missed,
                 "downtime": long(self.outage_minutes),
-                "maintenance": texts::text_with(
-                    "status_report_maintenance_sub",
-                    &[("duration", long(self.maintenance_minutes))],
-                ),
+                "maintenance": if self.maintenance_minutes > 0 {
+                    texts::text_with(
+                        "status_report_maintenance_sub",
+                        &[("duration", long(self.maintenance_minutes))],
+                    )
+                } else {
+                    String::new()
+                },
                 "components_count": texts::text_with(
                     "status_report_components_count",
                     &[("count", self.components.len().to_string())],
