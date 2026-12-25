@@ -56,6 +56,18 @@ pub(crate) fn untranslated<'a>(texts: &'a [String], locale: &str) -> Vec<&'a str
     missing
 }
 
+/// Whether the package itself has the translation of a text.
+pub(crate) fn is_own(text: &str, locale: &str) -> bool {
+    let texts = match locale {
+        "ar" => include_str!("../../lang/ar.json"),
+        "ckb" => include_str!("../../lang/ckb.json"),
+        "ku" => include_str!("../../lang/ku.json"),
+        _ => return false,
+    };
+
+    serde_json::from_str::<BTreeMap<String, String>>(texts).is_ok_and(|texts| texts.contains_key(text))
+}
+
 /// Fills in the placeholders in one pass, so a value with a colon is never read as a placeholder.
 fn fill(text: &str, values: &[(&str, String)]) -> String {
     let mut values: Vec<_> = values.iter().collect();

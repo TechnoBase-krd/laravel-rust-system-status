@@ -8,6 +8,7 @@ mod prune;
 mod report;
 mod routes;
 mod security;
+mod skill;
 mod test_alert;
 
 use laravel::time::Timestamp;

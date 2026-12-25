@@ -230,8 +230,12 @@ async fn components(found: &mut Findings, app: &Application) -> laravel::Result<
 fn labels(found: &mut Findings, labels: &[String]) {
     for locale in ["ar", "ckb", "ku"] {
         let missing = texts::untranslated(labels, locale);
-        // A language that the application doesn't have at all is no problem...
-        if !missing.is_empty() && missing.len() < labels.len() {
+        // The package translates a few common labels itself, so they don't say that the application
+        // has the language...
+        let has_language = labels
+            .iter()
+            .any(|label| !missing.contains(&label.as_str()) && !texts::is_own(label, locale));
+        if has_language && !missing.is_empty() {
             let missing = missing.join(", ");
             found.warn(&format!("Labels ({locale})"), format!("Shown in English: {missing}."));
         }
