@@ -1,0 +1,103 @@
+name: Release
+
+# After the tests of a push to main pass, its commits decide whether there is a new version: the
+# version in Cargo.toml is raised, tagged (vX.Y.Z) and released on GitHub, and on crates.io when the
+# repository variable PUBLISH_TO_CRATES_IO is `true`. See .github/scripts/next-version.sh.
+# "Run workflow" forces a patch, minor or major release.
+
+on:
+  workflow_run:
+    workflows: [Tests]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      bump:
+        description: Version bump (auto reads the commit messages)
+        type: choice
+        options: [auto, patch, minor, major]
+        default: auto
+
+permissions:
+  contents: write
+  id-token: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out with full history and tags
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Work out the next version
+        id: version
+        env:
+          BUMP: ${{ inputs.bump || 'auto' }}
+          TESTED: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          if [ -n "$TESTED" ] && [ "$(git rev-parse HEAD)" != "$TESTED" ]; then
+            echo "main has moved on. The run of its last commit releases it."
+            exit 0
+          fi
+          if git tag --points-at HEAD | grep -q '^v'; then
+            echo "This commit is already released."
+            exit 0
+          fi
+          tag=$(bash .github/scripts/next-version.sh "$BUMP")
+          if [ -z "$tag" ]; then
+            echo "No feat / fix / breaking commits since the last release: nothing to release."
+            exit 0
+          fi
+          echo "Next version: $tag"
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+
+      - name: Write the release notes
+        if: steps.version.outputs.tag != ''
+        env:
+          RELEASE_TAG: ${{ steps.version.outputs.tag }}
+        run: bash .github/scripts/release-notes.sh > "$RUNNER_TEMP/release-notes.md" && cat "$RUNNER_TEMP/release-notes.md"
+
+      - name: Set the version
+        if: steps.version.outputs.tag != ''
+        env:
+          TAG: ${{ steps.version.outputs.tag }}
+        run: |
+          rustup toolchain install stable --profile minimal && rustup default stable
+          bash .github/scripts/set-version.sh "${TAG#v}"
+          if ! git diff --quiet; then
+            git config user.name 'github-actions[bot]'
+            git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+            git commit -am "chore: release $TAG"
+            git push origin HEAD:main
+          fi
+
+      - name: Create the tag and the GitHub Release
+        if: steps.version.outputs.tag != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.version.outputs.tag }}
+        run: >-
+          gh release create "$TAG" --target "$(git rev-parse HEAD)" --title "$TAG"
+          --notes-file "$RUNNER_TEMP/release-notes.md"
+
+      # Trusted publishing: crates.io trusts this workflow, so no token is stored here.
+      - name: Sign in to crates.io
+        if: steps.version.outputs.tag != '' && vars.PUBLISH_TO_CRATES_IO == 'true'
+        id: crates
+        uses: rust-lang/crates-io-auth-action@v1
+
+      - name: Publish on crates.io
+        if: steps.version.outputs.tag != '' && vars.PUBLISH_TO_CRATES_IO == 'true'
+        env:
+          CARGO_REGISTRY_TOKEN: ${{ steps.crates.outputs.token }}
+        run: cargo publish --locked
