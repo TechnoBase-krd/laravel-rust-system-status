@@ -1,0 +1,2056 @@
+/*
+ * System Status page (modules/monitoring). Everything is scoped under .sst. Colours derive from
+ * the theme tokens in colors.css, so light and dark follow the theme. Only transform and opacity
+ * are animated; motion is off under prefers-reduced-motion. Logical properties keep RTL right.
+ */
+
+.sst {
+    --sst-ok: var(--success, #16a34a);
+    --sst-degraded: var(--warning, #f59e0b);
+    --sst-partial: #f97316;
+    --sst-major: var(--danger, #dc2626);
+    --sst-maintenance: var(--info, #2563eb);
+    --sst-none: color-mix(in oklab, var(--border, #d1d5db) 70%, var(--surface-2, #f1f2f5));
+    --sst-muted: var(--muted, #6b7280);
+    --sst-fg: var(--page-fg, #111827);
+    --sst-surface: var(--surface-1, #fff);
+    --sst-surface-2: var(--surface-2, #f1f2f5);
+    --sst-border: color-mix(in oklab, var(--border, #d1d5db) 75%, transparent);
+    --sst-accent: var(--primary, #6F2E8F);
+    --sst-radius: .75rem;
+    --sst-shadow: 0 1px 2px rgb(16 24 40 / .05), 0 1px 3px rgb(16 24 40 / .06);
+    --sst-ease: cubic-bezier(.2, .8, .2, 1);
+}
+
+.sst [hidden] {
+    display: none !important;
+}
+
+.sst .sst-muted {
+    color: var(--sst-muted);
+}
+
+/* ---------- hero ---------- */
+.sst .sst-hero {
+    --sst-tone: var(--sst-muted);
+    position: relative;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem 1.5rem;
+    padding: 1.5rem 1.75rem;
+    margin-block-end: 1.25rem;
+    border-radius: var(--sst-radius);
+    color: #fff;
+    background:
+        radial-gradient(120% 140% at 0% 0%, color-mix(in oklab, var(--sst-tone) 70%, #fff) 0%, transparent 55%),
+        linear-gradient(135deg, var(--sst-tone), color-mix(in oklab, var(--sst-tone) 70%, #000));
+    box-shadow: 0 10px 30px -12px color-mix(in oklab, var(--sst-tone) 60%, transparent);
+    overflow: hidden;
+    transition: box-shadow .4s var(--sst-ease);
+}
+
+.sst .sst-hero-main {
+    display: flex;
+    align-items: center;
+    gap: 1.1rem;
+    min-inline-size: 0;
+}
+
+.sst .sst-hero-icon {
+    position: relative;
+    flex: none;
+    display: grid;
+    place-items: center;
+    inline-size: 3.25rem;
+    block-size: 3.25rem;
+    border-radius: 50%;
+    font-size: 1.35rem;
+    color: var(--sst-tone);
+    background: #fff;
+}
+
+.sst .sst-hero-icon::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    border: 2px solid #fff;
+    opacity: .6;
+    animation: sst-ring 2.4s var(--sst-ease) infinite;
+}
+
+.sst .sst-hero[data-level="loading"] .sst-hero-icon i {
+    animation: sst-spin 1s linear infinite;
+}
+
+.sst .sst-hero-text {
+    display: flex;
+    flex-direction: column;
+    min-inline-size: 0;
+}
+
+.sst .sst-hero-eyebrow {
+    font-size: .72rem;
+    font-weight: 600;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    opacity: .8;
+}
+
+.sst .sst-hero-title {
+    margin: .1rem 0 .2rem;
+    font-size: 1.55rem;
+    font-weight: 700;
+    color: inherit;
+}
+
+.sst .sst-hero-meta {
+    margin: 0;
+    font-size: .85rem;
+    opacity: .9;
+}
+
+.sst .sst-hero-actions {
+    display: flex;
+    align-items: center;
+    gap: .75rem;
+}
+
+.sst .sst-countdown {
+    font-size: .8rem;
+    opacity: .85;
+    font-variant-numeric: tabular-nums;
+}
+
+.sst .sst-refresh {
+    display: inline-flex;
+    align-items: center;
+    gap: .45rem;
+    padding: .45rem .9rem;
+    border: 1px solid rgb(255 255 255 / .45);
+    border-radius: 999px;
+    color: #fff;
+    background: rgb(255 255 255 / .14);
+    font-weight: 600;
+}
+
+.sst .sst-refresh:hover,
+.sst .sst-refresh:focus-visible {
+    color: #fff;
+    background: rgb(255 255 255 / .26);
+}
+
+.sst.is-refreshing .sst-refresh i {
+    animation: sst-spin 1s linear infinite;
+}
+
+/* ---------- KPI tiles ---------- */
+.sst .sst-kpis {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
+    gap: .85rem;
+    margin-block-end: 1.25rem;
+}
+
+.sst .sst-kpi {
+    --sst-tone: var(--sst-accent);
+    display: flex;
+    flex-direction: column;
+    gap: .3rem;
+    padding: .95rem 1.1rem;
+    border: 1px solid var(--sst-border);
+    border-inline-start: 4px solid var(--sst-tone);
+    border-radius: var(--sst-radius);
+    background: var(--sst-surface);
+    box-shadow: var(--sst-shadow);
+}
+
+.sst .sst-kpi[data-tone="danger"] { --sst-tone: var(--sst-major); }
+.sst .sst-kpi[data-tone="warning"] { --sst-tone: var(--sst-degraded); }
+
+.sst .sst-kpi-label {
+    font-size: .75rem;
+    font-weight: 600;
+    color: var(--sst-muted);
+}
+
+.sst .sst-kpi-value {
+    font-size: 1.45rem;
+    font-weight: 700;
+    color: var(--sst-fg);
+    font-variant-numeric: tabular-nums;
+}
+
+.sst .sst-kpis-compact .sst-kpi-value {
+    font-size: 1.2rem;
+}
+
+/* ---------- toolbar ---------- */
+.sst .sst-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .75rem 1rem;
+    margin-block-end: 1rem;
+}
+
+.sst .sst-segmented {
+    display: inline-flex;
+    padding: .2rem;
+    border-radius: 999px;
+    background: var(--sst-surface-2);
+    border: 1px solid var(--sst-border);
+}
+
+.sst .sst-segment {
+    display: inline-flex;
+    align-items: center;
+    gap: .4rem;
+    padding: .35rem .9rem;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    color: var(--sst-muted);
+    font-weight: 600;
+    font-size: .82rem;
+}
+
+.sst .sst-segment[aria-pressed="true"] {
+    color: var(--sst-fg);
+    background: var(--sst-surface);
+    box-shadow: var(--sst-shadow);
+}
+
+.sst .sst-segment-count {
+    min-inline-size: 1.35rem;
+    padding: 0 .35rem;
+    border-radius: 999px;
+    font-size: .72rem;
+    color: #fff;
+    background: var(--sst-major);
+    text-align: center;
+}
+
+.sst .sst-segment-count:empty,
+.sst .sst-segment-count[data-zero="1"] {
+    background: var(--sst-muted);
+}
+
+.sst .sst-search {
+    position: relative;
+    flex: 1 1 220px;
+    min-inline-size: 0;
+    max-inline-size: 320px;
+    margin: 0;
+}
+
+.sst .sst-search i {
+    position: absolute;
+    inset-inline-start: .8rem;
+    inset-block-start: 50%;
+    transform: translateY(-50%);
+    color: var(--sst-muted);
+    font-size: .8rem;
+}
+
+.sst .sst-search input {
+    inline-size: 100%;
+    padding: .45rem .9rem .45rem 2.2rem;
+    padding-inline: 2.2rem .9rem;
+    border: 1px solid var(--sst-border);
+    border-radius: 999px;
+    background: var(--sst-surface);
+    color: var(--sst-fg);
+}
+
+.sst .sst-search input:focus {
+    outline: 2px solid color-mix(in oklab, var(--sst-accent) 40%, transparent);
+    outline-offset: 1px;
+}
+
+.sst .sst-legend {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: .35rem .9rem;
+    margin-inline-start: auto;
+    font-size: .75rem;
+    color: var(--sst-muted);
+}
+
+.sst .sst-legend li {
+    display: inline-flex;
+    align-items: center;
+    gap: .35rem;
+}
+
+.sst .sst-swatch {
+    inline-size: .7rem;
+    block-size: .7rem;
+    border-radius: 3px;
+    background: var(--sst-tone);
+}
+
+.sst .sst-swatch[data-level="none"] {
+    background: var(--sst-none);
+}
+
+/* range switch: the real-time option carries a live dot that pulses while it is selected */
+.sst .sst-live-dot {
+    position: relative;
+    inline-size: .45rem;
+    block-size: .45rem;
+    border-radius: 50%;
+    background: var(--sst-muted);
+}
+
+.sst .sst-segment[data-range="1h"][aria-pressed="true"] .sst-live-dot {
+    background: var(--sst-major);
+}
+
+.sst .sst-segment[data-range="1h"][aria-pressed="true"] .sst-live-dot::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background: var(--sst-major);
+    animation: sst-pulse 1.6s var(--sst-ease) infinite;
+}
+
+/* ---------- groups ---------- */
+.sst .sst-groups {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.sst .sst-group {
+    --sst-tone: var(--sst-ok);
+    border: 1px solid var(--sst-border);
+    border-radius: var(--sst-radius);
+    background: var(--sst-surface);
+    box-shadow: var(--sst-shadow);
+    overflow: hidden;
+    animation: sst-enter .35s var(--sst-ease) both;
+    /* With many components, the browser skips drawing groups that are off screen. */
+    content-visibility: auto;
+    contain-intrinsic-size: auto 480px;
+}
+
+.sst .sst-group-head {
+    display: flex;
+    align-items: center;
+    gap: .75rem;
+    padding: .85rem 1.25rem;
+    border-block-end: 1px solid var(--sst-border);
+    background: linear-gradient(to bottom, var(--sst-surface), var(--sst-surface-2));
+}
+
+.sst .sst-group.is-collapsed .sst-group-head {
+    border-block-end-color: transparent;
+}
+
+.sst .sst-group-toggle {
+    display: flex;
+    align-items: center;
+    gap: .6rem;
+    flex: 1;
+    min-inline-size: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    text-align: start;
+}
+
+.sst .sst-chevron {
+    font-size: .75rem;
+    color: var(--sst-muted);
+    transition: transform .25s var(--sst-ease);
+}
+
+.sst .sst-group.is-collapsed .sst-chevron {
+    transform: rotate(-90deg);
+}
+
+html[dir="rtl"] .sst .sst-group.is-collapsed .sst-chevron {
+    transform: rotate(90deg);
+}
+
+.sst .sst-group-title {
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 700;
+}
+
+.sst .sst-group-summary {
+    font-size: .78rem;
+    color: var(--sst-muted);
+    white-space: nowrap;
+}
+
+.sst .sst-group.is-collapsed .sst-components {
+    display: none;
+}
+
+.sst .sst-components {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 440px), 1fr));
+}
+
+/* ---------- components ---------- */
+.sst .sst-component {
+    --sst-tone: var(--sst-ok);
+    position: relative;
+    padding: 1rem 1.25rem .9rem;
+    border-block-end: 1px solid var(--sst-border);
+    border-inline-end: 1px solid var(--sst-border);
+    transition: background-color .2s var(--sst-ease);
+}
+
+.sst .sst-component:hover {
+    background: color-mix(in oklab, var(--sst-surface-2) 55%, var(--sst-surface));
+}
+
+.sst .sst-component[data-problem="1"] {
+    background: color-mix(in oklab, var(--sst-tone) 6%, var(--sst-surface));
+}
+
+.sst .sst-component[data-problem="1"]::before {
+    content: "";
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: 0;
+    inline-size: 3px;
+    background: var(--sst-tone);
+}
+
+.sst .sst-component-head {
+    display: flex;
+    align-items: center;
+    gap: .55rem;
+    margin-block-end: .5rem;
+}
+
+.sst .sst-dot {
+    --sst-tone: var(--sst-muted);
+    position: relative;
+    flex: none;
+    inline-size: .6rem;
+    block-size: .6rem;
+    border-radius: 50%;
+    background: var(--sst-tone);
+}
+
+.sst .sst-dot[data-status="operational"],
+.sst .sst-component[data-status="operational"] .sst-dot { --sst-tone: var(--sst-ok); }
+.sst .sst-dot[data-status="degraded"],
+.sst .sst-component[data-status="degraded"] .sst-dot { --sst-tone: var(--sst-degraded); }
+.sst .sst-dot[data-status="major_outage"],
+.sst .sst-component[data-status="major_outage"] .sst-dot { --sst-tone: var(--sst-major); }
+.sst .sst-dot[data-status="maintenance"],
+.sst .sst-component[data-status="maintenance"] .sst-dot { --sst-tone: var(--sst-maintenance); }
+.sst .sst-component[data-status="not_configured"] .sst-dot { --sst-tone: var(--sst-muted); }
+
+.sst .sst-component[data-problem="1"] .sst-dot::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background: var(--sst-tone);
+    animation: sst-pulse 1.6s var(--sst-ease) infinite;
+}
+
+.sst .sst-component-name {
+    flex: 1;
+    min-inline-size: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--sst-fg);
+    font-weight: 600;
+    text-align: start;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.sst .sst-component-name:hover,
+.sst .sst-component-name:focus-visible {
+    color: var(--sst-accent);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.sst .sst-component-uptime {
+    font-size: .75rem;
+    color: var(--sst-muted);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.sst .sst-component-message {
+    margin: -.15rem 0 .55rem;
+    padding: .4rem .6rem;
+    border-radius: .4rem;
+    font-size: .78rem;
+    color: color-mix(in oklab, var(--sst-tone) 65%, var(--sst-fg));
+    background: color-mix(in oklab, var(--sst-tone) 10%, var(--sst-surface));
+}
+
+.sst .sst-component[data-status="not_configured"] .sst-bars {
+    opacity: .4;
+}
+
+/* ---------- status pill ---------- */
+.sst .sst-pill {
+    --sst-tone: var(--sst-muted);
+    display: inline-flex;
+    align-items: center;
+    gap: .3rem;
+    padding: .12rem .6rem;
+    border-radius: 999px;
+    font-size: .72rem;
+    font-weight: 700;
+    white-space: nowrap;
+    color: color-mix(in oklab, var(--sst-tone) 78%, var(--sst-fg));
+    background: color-mix(in oklab, var(--sst-tone) 15%, var(--sst-surface));
+    border: 1px solid color-mix(in oklab, var(--sst-tone) 30%, transparent);
+}
+
+.sst .sst-pill:empty {
+    display: none;
+}
+
+/* ---------- 90-day bars ---------- */
+.sst .sst-bars {
+    position: relative;
+    display: flex;
+    gap: 2px;
+    block-size: 30px;
+}
+
+/* ---------- deploy markers: a line on the bars and charts at the deploy time ---------- */
+.sst .sst-deploy-marker {
+    --sst-deploy: var(--sst-accent);
+    position: absolute;
+    inset-block: -5px -3px;
+    z-index: 1;
+    inline-size: 11px;
+    margin-inline-start: -5px;
+    cursor: help;
+}
+
+.sst .sst-deploy-marker::before {
+    content: "";
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: 4px;
+    inline-size: 2px;
+    border-radius: 2px;
+    background: var(--sst-deploy);
+    box-shadow: 0 0 0 1px var(--sst-surface);
+}
+
+.sst .sst-deploy-marker::after {
+    content: "";
+    position: absolute;
+    inset-block-start: -2px;
+    inset-inline-start: 1px;
+    inline-size: 8px;
+    block-size: 8px;
+    border-radius: 50%;
+    background: var(--sst-deploy);
+    box-shadow: 0 0 0 2px var(--sst-surface);
+}
+
+.sst .sst-deploy-marker[data-worse="1"] {
+    --sst-deploy: var(--sst-major);
+}
+
+.sst .sst-deploy-marker:hover::before {
+    inline-size: 3px;
+}
+
+.sst .sst-chart {
+    position: relative;
+}
+
+.sst .sst-chart .sst-deploy-marker {
+    inset-block: 0 0;
+}
+
+.sst .sst-chart.is-filled .sst-deploy-marker {
+    animation: sst-fade .4s .45s both;
+}
+
+.sst .sst-incident-deploy {
+    display: inline-flex;
+    align-items: center;
+    gap: .35rem;
+    margin-block-start: .25rem;
+    padding: .1rem .5rem;
+    border-radius: 999px;
+    font-size: .75rem;
+    font-weight: 600;
+    color: var(--sst-accent);
+    background: color-mix(in oklab, var(--sst-accent) 10%, var(--sst-surface));
+}
+
+.sst .sst-deploys {
+    display: grid;
+    gap: .15rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.sst .sst-deploy {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: .25rem .75rem;
+    padding-block: .55rem;
+    border-block-end: 1px solid var(--sst-border);
+    font-size: .85rem;
+}
+
+.sst .sst-deploy:last-child {
+    border-block-end: 0;
+}
+
+.sst .sst-deploy-version {
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+}
+
+.sst .sst-deploy-version i {
+    margin-inline-end: .35rem;
+    color: var(--sst-accent);
+}
+
+.sst .sst-deploy-meta {
+    color: var(--sst-muted);
+}
+
+.sst .sst-deploy-result {
+    margin-inline-start: auto;
+    padding: .05rem .5rem;
+    border-radius: 999px;
+    font-size: .72rem;
+    font-weight: 600;
+    --sst-tone: var(--sst-ok);
+    color: color-mix(in oklab, var(--sst-tone) 70%, var(--sst-fg));
+    background: color-mix(in oklab, var(--sst-tone) 12%, var(--sst-surface));
+}
+
+.sst .sst-deploy-result[data-worse="1"] {
+    --sst-tone: var(--sst-major);
+}
+
+.sst .sst-security-count {
+    margin-inline-start: auto;
+    font-size: .8rem;
+    color: var(--sst-muted);
+}
+
+/* ---------- suspicious activity: live panel ---------- */
+.sst .sst-security-panel {
+    --sst-sec: var(--sst-ok);
+    position: relative;
+    border-inline-start: 4px solid var(--sst-sec);
+    transition: border-color .4s var(--sst-ease), box-shadow .4s var(--sst-ease);
+}
+
+.sst .sst-security-panel[data-state="warn"] { --sst-sec: var(--sst-degraded); }
+.sst .sst-security-panel[data-state="alert"] { --sst-sec: var(--sst-major); }
+
+.sst .sst-security-panel .sst-panel-head {
+    justify-content: flex-start;
+}
+
+/* A soft light that sweeps across the header, like a radar pass: the monitor is working. */
+.sst .sst-security-scan {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline: 0;
+    block-size: 3rem;
+    overflow: hidden;
+    pointer-events: none;
+}
+
+.sst .sst-security-scan::after {
+    content: "";
+    position: absolute;
+    inset-block: 0;
+    inline-size: 30%;
+    background: linear-gradient(90deg, transparent, color-mix(in oklab, var(--sst-sec) 14%, transparent), transparent);
+    animation: sst-scan 3.6s cubic-bezier(.45, 0, .55, 1) infinite;
+}
+
+.sst .sst-security-shield {
+    position: relative;
+    display: inline-grid;
+    place-items: center;
+    inline-size: 1.7rem;
+    block-size: 1.7rem;
+    margin-inline-end: .35rem;
+    border-radius: 999px;
+    color: var(--sst-sec);
+    background: color-mix(in oklab, var(--sst-sec) 14%, var(--sst-surface));
+}
+
+.sst .sst-security-shield::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    border: 2px solid var(--sst-sec);
+    animation: sst-ring 2.4s var(--sst-ease) infinite;
+}
+
+.sst .sst-live {
+    display: inline-flex;
+    align-items: center;
+    gap: .4rem;
+    padding: .1rem .55rem;
+    border-radius: 999px;
+    font-size: .7rem;
+    font-weight: 700;
+    letter-spacing: .04em;
+    text-transform: uppercase;
+    color: color-mix(in oklab, var(--sst-sec) 75%, var(--sst-fg));
+    background: color-mix(in oklab, var(--sst-sec) 12%, var(--sst-surface));
+}
+
+.sst .sst-live-dot {
+    position: relative;
+    inline-size: .5rem;
+    block-size: .5rem;
+    border-radius: 999px;
+    background: var(--sst-sec);
+}
+
+.sst .sst-live-dot::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: var(--sst-sec);
+    animation: sst-ring 1.6s var(--sst-ease) infinite;
+}
+
+.sst .sst-security-range {
+    margin-inline-start: .25rem;
+    font-size: .8rem;
+    font-weight: 500;
+    color: var(--sst-muted);
+}
+
+.sst .sst-security-more {
+    margin: 0;
+    padding-block: .5rem .25rem;
+    font-size: .78rem;
+    color: var(--sst-muted);
+}
+
+.sst .sst-security-empty {
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+    margin: 0;
+    padding-block: .75rem;
+    font-size: .875rem;
+    color: var(--sst-muted);
+}
+
+.sst .sst-security-empty i {
+    color: var(--sst-ok);
+}
+
+/* A new finding arrived: the panel pings once and the row flashes in. */
+.sst .sst-security-panel.is-pinged {
+    animation: sst-ping 1s var(--sst-ease);
+}
+
+.sst .sst-security-event {
+    padding: 0;
+    animation: sst-enter .4s cubic-bezier(.16, 1, .3, 1) both;
+    animation-delay: calc(var(--sst-i, 0) * 35ms);
+}
+
+.sst .sst-security-event.is-new {
+    animation: sst-enter .4s cubic-bezier(.16, 1, .3, 1) both, sst-flash 2.4s var(--sst-ease);
+}
+
+.sst .sst-security-open {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: .25rem .75rem;
+    inline-size: 100%;
+    margin: 0;
+    padding: .55rem .5rem;
+    border: 0;
+    border-radius: .5rem;
+    font: inherit;
+    text-align: start;
+    color: inherit;
+    background: transparent;
+    transition: background-color .18s var(--sst-ease);
+}
+
+.sst .sst-security-open:hover,
+.sst .sst-security-open:focus-visible {
+    background: var(--sst-surface-2);
+}
+
+.sst .sst-security-open:focus-visible {
+    outline: 2px solid var(--sst-accent);
+    outline-offset: -2px;
+}
+
+.sst .sst-security-open .sst-deploy-version {
+    font-weight: 600;
+    font-variant-numeric: normal;
+    overflow-wrap: anywhere;
+}
+
+.sst .sst-security-open .sst-deploy-version i {
+    margin-inline-end: .45rem;
+    color: var(--sst-major);
+}
+
+.sst .sst-security-open .sst-deploy-result {
+    margin-inline-start: auto;
+}
+
+.sst .sst-security-chevron {
+    align-self: center;
+    font-size: .7rem;
+    color: var(--sst-muted);
+    transition: transform .18s var(--sst-ease);
+}
+
+.sst .sst-security-open:hover .sst-security-chevron {
+    transform: translateX(3px);
+}
+
+[dir="rtl"] .sst .sst-security-chevron {
+    transform: scaleX(-1);
+}
+
+[dir="rtl"] .sst .sst-security-open:hover .sst-security-chevron {
+    transform: scaleX(-1) translateX(3px);
+}
+
+/* "Ongoing" / "Ended" */
+.sst .sst-sec-state {
+    display: inline-flex;
+    align-items: center;
+    gap: .35rem;
+    padding: .05rem .55rem;
+    border-radius: 999px;
+    font-size: .72rem;
+    font-weight: 700;
+    color: var(--sst-muted);
+    background: var(--sst-surface-2);
+}
+
+.sst .sst-sec-state[data-active="1"] {
+    color: color-mix(in oklab, var(--sst-major) 80%, var(--sst-fg));
+    background: color-mix(in oklab, var(--sst-major) 12%, var(--sst-surface));
+}
+
+.sst .sst-sec-state[data-active="1"]::before {
+    content: "";
+    inline-size: .4rem;
+    block-size: .4rem;
+    border-radius: 999px;
+    background: var(--sst-major);
+    animation: sst-blink 1.2s steps(2, jump-none) infinite;
+}
+
+.sst .sst-sec-critical,
+.sst .sst-sec-blocked {
+    display: inline-flex;
+    align-items: center;
+    gap: .3rem;
+    padding: .05rem .55rem;
+    border-radius: 999px;
+    font-size: .72rem;
+    font-weight: 700;
+}
+
+.sst .sst-sec-critical {
+    color: #fff;
+    background: var(--sst-major);
+    animation: sst-blink 1.6s steps(2, jump-none) 3;
+}
+
+.sst .sst-sec-blocked {
+    color: var(--sst-fg);
+    background: var(--sst-surface-2);
+    border: 1px solid var(--sst-border);
+}
+
+.sst .sst-security-event[data-severity="critical"] {
+    background: color-mix(in oklab, var(--sst-major) 7%, transparent);
+    border-radius: .5rem;
+}
+
+.sst .sst-sec-unblock {
+    padding: .2rem .7rem;
+    border: 1px solid var(--sst-border);
+    border-radius: 999px;
+    font: inherit;
+    font-family: inherit;
+    font-size: .75rem;
+    font-weight: 600;
+    color: var(--sst-fg);
+    background: var(--sst-surface);
+    transition: border-color .18s var(--sst-ease), color .18s var(--sst-ease);
+}
+
+.sst .sst-sec-unblock:hover {
+    color: var(--sst-ok);
+    border-color: var(--sst-ok);
+}
+
+.sst .sst-sec-unblock:disabled {
+    opacity: .5;
+}
+
+/* ---------- suspicious activity: detail dialog ---------- */
+dialog.sst-security-dialog {
+    inline-size: min(46rem, calc(100vw - 2rem));
+}
+
+.sst-security-dialog .sst-sec-head {
+    background: linear-gradient(135deg, color-mix(in oklab, var(--sst-major) 9%, var(--sst-surface)), var(--sst-surface-2));
+}
+
+.sst-security-dialog .sst-sec-badge {
+    position: relative;
+    display: grid;
+    flex-shrink: 0;
+    place-items: center;
+    inline-size: 2.5rem;
+    block-size: 2.5rem;
+    border-radius: .8rem;
+    font-size: 1.05rem;
+    color: #fff;
+    background: var(--sst-major);
+    box-shadow: 0 6px 18px -6px var(--sst-major);
+}
+
+.sst-security-dialog[data-category="login"] .sst-sec-badge { background: var(--sst-degraded); box-shadow: 0 6px 18px -6px var(--sst-degraded); }
+.sst-security-dialog[data-severity="critical"] .sst-sec-badge {
+    background: var(--sst-major);
+    animation: sst-pop .5s cubic-bezier(.34, 1.56, .64, 1) .1s both, sst-critical-glow 1.8s ease-in-out .6s infinite;
+}
+
+.sst-security-dialog[data-severity="critical"] .sst-sec-head {
+    background: linear-gradient(135deg, color-mix(in oklab, var(--sst-major) 20%, var(--sst-surface)), var(--sst-surface-2));
+}
+
+.sst-security-dialog[data-category="action"] .sst-sec-badge { background: var(--sst-accent); box-shadow: 0 6px 18px -6px var(--sst-accent); }
+
+.sst-security-dialog.is-open .sst-sec-badge {
+    animation: sst-pop .5s cubic-bezier(.34, 1.56, .64, 1) .1s both;
+}
+
+.sst-security-dialog .sst-sec-text {
+    margin: 0 0 1rem;
+    font-size: 1rem;
+    font-weight: 600;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
+.sst-security-dialog.is-loading .sst-sec-text {
+    color: var(--sst-muted);
+}
+
+.sst-security-dialog .sst-kpi-time {
+    font-size: .95rem;
+    font-variant-numeric: tabular-nums;
+}
+
+.sst .sst-sec-facts {
+    display: grid;
+    grid-template-columns: minmax(7rem, max-content) 1fr;
+    gap: .55rem 1.25rem;
+    margin: 0;
+    padding: 1rem 1.25rem;
+    font-size: .875rem;
+}
+
+.sst .sst-sec-facts dt {
+    font-weight: 600;
+    color: var(--sst-muted);
+    text-transform: capitalize;
+}
+
+.sst .sst-sec-facts dd {
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+    margin: 0;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: .82rem;
+    overflow-wrap: anywhere;
+}
+
+.sst .sst-sec-copy {
+    display: inline-grid;
+    place-items: center;
+    inline-size: 1.75rem;
+    block-size: 1.75rem;
+    border: 1px solid var(--sst-border);
+    border-radius: .45rem;
+    color: var(--sst-muted);
+    background: var(--sst-surface);
+    transition: color .18s var(--sst-ease), border-color .18s var(--sst-ease);
+}
+
+.sst .sst-sec-copy:hover,
+.sst .sst-sec-copy.is-copied {
+    color: var(--sst-ok);
+    border-color: var(--sst-ok);
+}
+
+.sst .sst-sec-advice {
+    border-inline-start: 4px solid var(--sst-accent);
+}
+
+.sst .sst-sec-advice .sst-panel-title i {
+    color: var(--sst-degraded);
+}
+
+.sst .sst-sec-advice p {
+    font-size: .875rem;
+    line-height: 1.6;
+}
+
+@media (max-width: 560px) {
+    .sst .sst-sec-facts {
+        grid-template-columns: 1fr;
+        gap: .15rem;
+    }
+
+    .sst .sst-sec-facts dd {
+        margin-block-end: .5rem;
+    }
+}
+
+.sst .sst-bars .sst-bar {
+    flex: 1 1 0;
+    min-inline-size: 0;
+    border-radius: 2px;
+    background: var(--sst-tone, var(--sst-none));
+    transform-origin: bottom;
+    transition: transform .15s var(--sst-ease), opacity .15s;
+}
+
+.sst .sst-bars .sst-bar[data-level="none"] {
+    background: var(--sst-none);
+}
+
+.sst .sst-bars .sst-bar:hover {
+    transform: scaleY(1.12);
+    opacity: .8;
+}
+
+.sst .sst-bars-legend {
+    display: flex;
+    justify-content: space-between;
+    gap: .5rem;
+    margin-block-start: .35rem;
+    font-size: .7rem;
+    color: var(--sst-muted);
+}
+
+/* ---------- tooltip ---------- */
+.sst-tooltip {
+    position: fixed;
+    z-index: 1080;
+    display: flex;
+    flex-direction: column;
+    gap: .1rem;
+    padding: .45rem .65rem;
+    border-radius: .45rem;
+    font-size: .75rem;
+    line-height: 1.35;
+    color: #fff;
+    background: rgb(17 24 39 / .94);
+    box-shadow: 0 8px 24px rgb(0 0 0 / .2);
+    pointer-events: none;
+    white-space: nowrap;
+}
+
+/* ---------- panels and incidents ---------- */
+.sst .sst-panel {
+    margin-block-end: 1rem;
+    border: 1px solid var(--sst-border);
+    border-radius: var(--sst-radius);
+    background: var(--sst-surface);
+    box-shadow: var(--sst-shadow);
+    overflow: hidden;
+}
+
+.sst .sst-panel-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: .5rem;
+    padding: .8rem 1.25rem;
+    border-block-end: 1px solid var(--sst-border);
+}
+
+.sst .sst-panel-title {
+    margin: 0;
+    font-size: .95rem;
+    font-weight: 700;
+}
+
+.sst .sst-panel-body {
+    padding: 1rem 1.25rem;
+}
+
+/* Past incidents: "Showing 10 of 240" and the Show more button. */
+.sst .sst-incident.is-new {
+    animation: sst-enter .4s cubic-bezier(.16, 1, .3, 1) both;
+    animation-delay: calc(var(--sst-i, 0) * 35ms);
+}
+
+.sst .sst-incidents-more {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: .5rem;
+    padding: .75rem 1.25rem;
+    border-block-start: 1px solid var(--sst-border);
+    font-size: .85rem;
+}
+
+.sst .sst-more-button {
+    display: inline-flex;
+    align-items: center;
+    gap: .45rem;
+    padding: .45rem 1rem;
+    border: 1px solid var(--sst-border);
+    border-radius: 999px;
+    color: var(--sst-accent);
+    background: var(--sst-surface);
+    font: inherit;
+    font-size: .8125rem;
+    font-weight: 600;
+    line-height: 1.25;
+    white-space: nowrap;
+    transition: background-color .15s var(--sst-ease), border-color .15s var(--sst-ease);
+}
+
+.sst .sst-more-button:hover,
+.sst .sst-more-button:focus-visible {
+    border-color: color-mix(in oklab, var(--sst-accent) 40%, var(--sst-border));
+    background: color-mix(in oklab, var(--sst-accent) 8%, var(--sst-surface));
+}
+
+.sst .sst-more-button[disabled] {
+    opacity: .6;
+    cursor: progress;
+}
+
+.sst .sst-more-button[disabled] i {
+    animation: sst-spin 1s linear infinite;
+}
+
+.sst .sst-more-button[disabled] i::before {
+    content: "\f110";
+}
+
+.sst .sst-empty-state {
+    display: flex;
+    align-items: center;
+    gap: .6rem;
+    margin: 0;
+    color: var(--sst-muted);
+}
+
+.sst .sst-empty-state i {
+    font-size: 1.25rem;
+    color: var(--sst-ok);
+}
+
+.sst .sst-empty {
+    padding: 2rem 1rem;
+    text-align: center;
+    color: var(--sst-muted);
+}
+
+.sst .sst-incident {
+    --sst-tone: var(--sst-muted);
+    position: relative;
+    display: flex;
+    gap: .9rem;
+    padding-block: .2rem 1.1rem;
+}
+
+.sst .sst-incident:last-child {
+    padding-block-end: 0;
+}
+
+.sst .sst-incident:not(:last-child)::before {
+    content: "";
+    position: absolute;
+    inset-block: 1.1rem 0;
+    inset-inline-start: calc(.4rem - 1px);
+    inline-size: 2px;
+    background: var(--sst-border);
+}
+
+.sst .sst-incident-marker {
+    flex: none;
+    inline-size: .8rem;
+    block-size: .8rem;
+    margin-block-start: .3rem;
+    border-radius: 50%;
+    background: var(--sst-surface);
+    border: 3px solid var(--sst-tone);
+}
+
+.sst .sst-incident[data-ongoing="0"] .sst-incident-marker {
+    border-color: var(--sst-ok);
+}
+
+.sst .sst-incident-body {
+    flex: 1;
+    min-inline-size: 0;
+}
+
+.sst .sst-incident-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .4rem .6rem;
+}
+
+.sst .sst-incident-state {
+    font-size: .75rem;
+    font-weight: 600;
+    color: var(--sst-ok);
+}
+
+.sst .sst-incident[data-ongoing="1"] .sst-incident-state {
+    color: var(--sst-major);
+}
+
+.sst .sst-incident-message {
+    margin: .3rem 0 .15rem;
+    font-size: .85rem;
+}
+
+.sst .sst-incident-time {
+    color: var(--sst-muted);
+    font-variant-numeric: tabular-nums;
+}
+
+.sst .sst-component-uptime[data-sla-missed="1"] {
+    color: var(--sst-major);
+    font-weight: 700;
+}
+
+.sst .sst-component-uptime[data-sla-missed="1"]::after {
+    content: " ▼";
+    font-size: .7em;
+}
+
+/* ---------- incident timeline ---------- */
+.sst .sst-incident-title {
+    margin: .3rem 0 0;
+    font-weight: 600;
+}
+
+.sst .sst-incident-source {
+    padding: .05rem .45rem;
+    border-radius: 999px;
+    font-size: .7rem;
+    font-weight: 600;
+    color: var(--sst-accent);
+    background: color-mix(in oklab, var(--sst-accent) 10%, var(--sst-surface));
+}
+
+.sst .sst-timeline {
+    display: flex;
+    flex-direction: column;
+    gap: .55rem;
+    margin: .6rem 0 0;
+    padding-inline-start: .75rem;
+    border-inline-start: 2px solid var(--sst-border);
+}
+
+.sst .sst-timeline li {
+    display: flex;
+    flex-direction: column;
+    gap: .1rem;
+    font-size: .85rem;
+}
+
+.sst .sst-timeline li strong {
+    font-size: .75rem;
+    text-transform: uppercase;
+    letter-spacing: .03em;
+    color: var(--sst-degraded);
+}
+
+.sst .sst-timeline li[data-state="identified"] strong { color: var(--sst-partial); }
+.sst .sst-timeline li[data-state="monitoring"] strong { color: var(--sst-maintenance); }
+.sst .sst-timeline li[data-state="resolved"] strong { color: var(--sst-ok); }
+
+.sst .sst-timeline li small {
+    color: var(--sst-muted);
+    font-variant-numeric: tabular-nums;
+}
+
+.sst .sst-postmortem {
+    margin-block-start: .6rem;
+    padding: .6rem .8rem;
+    border-radius: .5rem;
+    background: var(--sst-surface-2);
+    font-size: .85rem;
+}
+
+.sst .sst-postmortem p {
+    margin: .2rem 0 0;
+    white-space: pre-line;
+}
+
+.sst .sst-incident-actions {
+    display: flex;
+    gap: .75rem;
+    margin-block-start: .35rem;
+}
+
+.sst .sst-link-button {
+    display: inline-flex;
+    align-items: center;
+    gap: .35rem;
+    padding: .15rem .1rem;
+    border: 0;
+    background: none;
+    color: var(--sst-accent);
+    font: inherit;
+    font-size: .78rem;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.sst .sst-link-button:hover,
+.sst .sst-link-button:focus-visible {
+    text-decoration: underline;
+}
+
+/* ---------- maintenance ---------- */
+.sst .sst-maintenance-panel {
+    border-inline-start: 4px solid var(--sst-maintenance);
+}
+
+.sst .sst-maintenance-panel .sst-panel-title i {
+    color: var(--sst-maintenance);
+}
+
+.sst .sst-incident.sst-maintenance .sst-incident-marker,
+.sst .sst-incident.sst-maintenance[data-active="1"] .sst-incident-marker {
+    border-color: var(--sst-maintenance);
+}
+
+.sst .sst-incident.sst-maintenance[data-active="0"] .sst-incident-marker {
+    border-style: dashed;
+}
+
+.sst .sst-maintenance-end {
+    margin-inline-start: auto;
+}
+
+/* ---------- per-component menu button ---------- */
+.sst .sst-component-menu {
+    display: grid;
+    place-items: center;
+    inline-size: 1.75rem;
+    block-size: 1.75rem;
+    padding: 0;
+    border: 0;
+    border-radius: 999px;
+    color: var(--sst-muted);
+    background: transparent;
+    cursor: pointer;
+    transition: background .15s, color .15s;
+}
+
+.sst .sst-component-menu:hover,
+.sst .sst-component-menu:focus-visible,
+.sst .sst-component-menu[aria-expanded="true"] {
+    color: var(--sst-fg);
+    background: var(--sst-surface-2);
+}
+
+.sst-menu {
+    position: fixed;
+    z-index: 1085;
+    animation: sst-pop .14s var(--sst-ease);
+}
+
+/* ---------- dialogs: centered detail and slide-over panels ---------- */
+html.sst-scroll-lock {
+    overflow: hidden;
+}
+
+dialog.sst-dialog,
+dialog.sst-sheet {
+    padding: 0;
+    border: 0;
+    color: var(--sst-fg);
+    background: var(--sst-surface);
+    box-shadow: 0 24px 64px -12px rgb(15 23 42 / .35);
+}
+
+dialog.sst-dialog::backdrop,
+dialog.sst-sheet::backdrop {
+    background: rgb(15 23 42 / 0);
+    transition: background .22s var(--sst-ease);
+}
+
+dialog.sst-dialog.is-open::backdrop,
+dialog.sst-sheet.is-open::backdrop {
+    background: rgb(15 23 42 / .5);
+}
+
+dialog.sst-dialog::backdrop {
+    backdrop-filter: blur(0);
+    transition: background .3s var(--sst-ease), backdrop-filter .3s var(--sst-ease);
+}
+
+dialog.sst-dialog.is-open::backdrop {
+    backdrop-filter: blur(3px);
+}
+
+dialog.sst-dialog {
+    inline-size: min(72rem, calc(100vw - 2rem));
+    max-inline-size: none;
+    max-block-size: calc(100dvh - 2rem);
+    margin: auto;
+    border-radius: var(--sst-radius);
+    overflow: hidden;
+    opacity: 0;
+    transform: translateY(18px) scale(.96);
+    transform-origin: 50% 40%;
+    /* Fast start, soft landing. */
+    transition: opacity .26s cubic-bezier(.16, 1, .3, 1), transform .38s cubic-bezier(.16, 1, .3, 1);
+}
+
+dialog.sst-dialog.is-open {
+    opacity: 1;
+    transform: none;
+}
+
+dialog.sst-dialog > div {
+    max-block-size: calc(100dvh - 2rem);
+}
+
+/* Slides in from the inline end: the right in LTR, the left in RTL. */
+dialog.sst-sheet {
+    position: fixed;
+    inset-block: 0;
+    inset-inline-start: auto;
+    inset-inline-end: 0;
+    inline-size: min(32rem, 100vw);
+    max-inline-size: 100vw;
+    block-size: 100dvh;
+    max-block-size: none;
+    margin: 0;
+    transform: translateX(100%);
+    transition: transform .22s var(--sst-ease);
+}
+
+dialog.sst-sheet.sst-sheet-wide {
+    inline-size: min(44rem, 100vw);
+}
+
+[dir="rtl"] dialog.sst-sheet,
+dialog.sst-sheet:dir(rtl) {
+    transform: translateX(-100%);
+}
+
+dialog.sst-sheet.is-open,
+[dir="rtl"] dialog.sst-sheet.is-open {
+    transform: none;
+}
+
+/* The timeline-update stepper. */
+.sst .sst-stepper .sst-step-bar {
+    background: var(--sst-surface-2);
+}
+
+.sst .sst-stepper [data-reached="1"] .sst-step-bar {
+    background: var(--sst-accent);
+}
+
+.sst .sst-stepper [data-reached="1"] span:last-child {
+    color: var(--sst-fg);
+}
+
+/* ---------- toasts ---------- */
+.sst-toasts {
+    position: fixed;
+    z-index: 1090;
+    inset-block-end: 1.25rem;
+    inset-inline-end: 1.25rem;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: .5rem;
+    pointer-events: none;
+}
+
+.sst-toast {
+    display: flex;
+    align-items: center;
+    gap: .6rem;
+    padding: .7rem 1rem;
+    border-radius: .65rem;
+    color: #fff;
+    background: rgb(17 24 39 / .95);
+    box-shadow: 0 12px 32px -8px rgb(0 0 0 / .35);
+    font-size: .875rem;
+    font-weight: 500;
+    opacity: 0;
+    transform: translateY(8px);
+    transition: opacity .25s var(--sst-ease), transform .25s var(--sst-ease);
+}
+
+.sst-toast.is-visible {
+    opacity: 1;
+    transform: none;
+}
+
+.sst-toast i {
+    color: #4ade80;
+}
+
+.sst-toast[data-tone="error"] i {
+    color: #f87171;
+}
+
+/* ---------- skeleton ---------- */
+.sst .sst-skeleton {
+    block-size: 180px;
+    border-radius: var(--sst-radius);
+    background:
+        linear-gradient(90deg, transparent, rgb(255 255 255 / .45), transparent) 0 0 / 50% 100% no-repeat,
+        var(--sst-surface-2);
+    animation: sst-shimmer 1.3s linear infinite;
+}
+
+/* ---------- detail dialog ---------- */
+/* While loading: placeholders that keep the final size, so nothing jumps. */
+.sst .sst-shimmer,
+.sst-detail.is-loading .sst-kpi-value {
+    border-radius: .4rem;
+    background:
+        linear-gradient(90deg, transparent, rgb(255 255 255 / .5), transparent) 0 0 / 50% 100% no-repeat,
+        var(--sst-surface-2);
+    animation: sst-shimmer 1.3s linear infinite;
+}
+
+.sst-detail.is-loading .sst-kpi-value {
+    color: transparent;
+    inline-size: 5ch;
+}
+
+.sst .sst-shimmer {
+    display: block;
+    block-size: .8rem;
+}
+
+.sst .sst-skeleton-row td {
+    padding-block: .7rem;
+}
+
+.sst .sst-skeleton-row:nth-child(2) .sst-shimmer { inline-size: 80%; }
+.sst .sst-skeleton-row:nth-child(3) .sst-shimmer { inline-size: 60%; }
+
+/* Once loaded: the sections come in one after another. */
+.sst-detail.is-loaded .sst-detail-body > :not([hidden]) {
+    animation: sst-enter .42s cubic-bezier(.16, 1, .3, 1) both;
+    animation-delay: calc(var(--sst-i, 0) * 45ms);
+}
+
+.sst-detail.is-loaded .sst-kpi {
+    animation: sst-enter .42s cubic-bezier(.16, 1, .3, 1) both;
+    animation-delay: calc(var(--sst-i, 0) * 40ms);
+}
+
+/* Chart columns grow from the bottom, left to right. */
+.sst .sst-chart.is-filled .sst-chart-total {
+    transform-origin: 50% 100%;
+    animation: sst-grow .55s cubic-bezier(.16, 1, .3, 1) both;
+    animation-delay: calc(var(--sst-i, 0) * 14ms);
+}
+
+.sst .sst-chart.is-filled .sst-chart-limit {
+    animation: sst-fade .4s .35s both;
+}
+
+.sst-detail .sst-pill,
+.sst-detail .sst-dot {
+    transition: background-color .3s var(--sst-ease), color .3s var(--sst-ease);
+}
+
+.sst .sst-detail-message {
+    --sst-tone: var(--sst-degraded);
+    padding: .65rem .85rem;
+    border-radius: .5rem;
+    color: color-mix(in oklab, var(--sst-tone) 65%, var(--sst-fg));
+    background: color-mix(in oklab, var(--sst-tone) 12%, var(--sst-surface));
+}
+
+.sst .sst-signal {
+    --sst-tone: var(--sst-ok);
+    margin-block-end: 1rem;
+    padding: .65rem .85rem;
+    border-radius: .5rem;
+    border-inline-start: 4px solid var(--sst-tone);
+    background: color-mix(in oklab, var(--sst-tone) 9%, var(--sst-surface));
+    font-size: .85rem;
+}
+
+.sst .sst-signal[data-failed="1"] {
+    --sst-tone: var(--sst-major);
+}
+
+.sst .sst-chart {
+    display: flex;
+    align-items: flex-end;
+    gap: 3px;
+    block-size: 140px;
+    padding-block-start: .5rem;
+}
+
+.sst .sst-chart.is-loading {
+    border-radius: .5rem;
+    background:
+        linear-gradient(90deg, transparent, rgb(255 255 255 / .45), transparent) 0 0 / 50% 100% no-repeat,
+        var(--sst-surface-2);
+    animation: sst-shimmer 1.3s linear infinite;
+}
+
+.sst .sst-chart-col {
+    display: flex;
+    align-items: flex-end;
+    flex: 1 1 0;
+    min-inline-size: 0;
+    block-size: 100%;
+}
+
+.sst .sst-chart-total {
+    position: relative;
+    display: flex;
+    align-items: flex-end;
+    inline-size: 100%;
+    border-radius: 3px 3px 0 0;
+    background: color-mix(in oklab, var(--sst-accent) 55%, var(--sst-surface));
+    overflow: hidden;
+    transition: opacity .15s;
+}
+
+.sst .sst-chart-col:hover .sst-chart-total {
+    opacity: .75;
+}
+
+.sst .sst-chart-errors {
+    inline-size: 100%;
+    background: var(--sst-major);
+}
+
+.sst .sst-table {
+    font-size: .82rem;
+}
+
+.sst .sst-table th {
+    font-size: .72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .03em;
+    color: var(--sst-muted);
+    background: var(--sst-surface-2);
+    white-space: nowrap;
+}
+
+.sst .sst-table td {
+    padding: .5rem .75rem;
+    border-block-start: 1px solid var(--sst-border);
+    vertical-align: middle;
+}
+
+.sst .sst-center {
+    text-align: center;
+}
+
+.sst .sst-chart-empty {
+    margin: 0;
+    padding-block: 1.5rem;
+}
+
+.sst .sst-table .sst-num {
+    text-align: end;
+    font-variant-numeric: tabular-nums;
+}
+
+.sst .sst-table .sst-route {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: .78rem;
+    word-break: break-all;
+}
+
+.sst .sst-table tr.has-errors td:nth-child(3) {
+    font-weight: 700;
+    color: var(--sst-major);
+}
+
+.sst .sst-latency-chart {
+    position: relative;
+}
+
+.sst .sst-latency-p95 {
+    background: color-mix(in oklab, var(--sst-maintenance) 45%, var(--sst-surface));
+}
+
+.sst .sst-latency-p95[data-over="1"] {
+    background: color-mix(in oklab, var(--sst-degraded) 70%, var(--sst-surface));
+}
+
+.sst .sst-latency-p50 {
+    inline-size: 100%;
+    background: var(--sst-maintenance);
+}
+
+.sst .sst-chart-limit {
+    position: absolute;
+    inset-inline: 0;
+    block-size: 0;
+    border-block-start: 2px dashed var(--sst-degraded);
+    pointer-events: none;
+}
+
+.sst [data-level="p95"] { --sst-tone: color-mix(in oklab, var(--sst-maintenance) 45%, var(--sst-surface)); }
+.sst [data-level="p50"] { --sst-tone: var(--sst-maintenance); }
+
+/* ---------- status tones (shared; last so they win over each element's default tone) ---------- */
+.sst [data-status="operational"],
+.sst [data-level="ok"],
+.sst [data-level="operational"] { --sst-tone: var(--sst-ok); }
+.sst [data-status="degraded"],
+.sst [data-level="degraded"] { --sst-tone: var(--sst-degraded); }
+.sst [data-level="partial"] { --sst-tone: var(--sst-partial); }
+.sst [data-status="major_outage"],
+.sst [data-level="major"] { --sst-tone: var(--sst-major); }
+.sst [data-status="maintenance"],
+.sst [data-level="maintenance"] { --sst-tone: var(--sst-maintenance); }
+.sst [data-status="not_configured"],
+.sst [data-level="none"],
+.sst [data-level="loading"] { --sst-tone: var(--sst-muted); }
+.sst [data-level="requests"] { --sst-tone: color-mix(in oklab, var(--sst-accent) 55%, var(--sst-surface)); }
+
+/* ---------- motion ---------- */
+@keyframes sst-enter {
+    from { opacity: 0; transform: translate3d(0, 8px, 0); }
+}
+
+@keyframes sst-grow {
+    from { transform: scaleY(0); }
+}
+
+@keyframes sst-fade {
+    from { opacity: 0; }
+}
+
+@keyframes sst-pop {
+    from { opacity: 0; transform: translateY(-4px) scale(.98); }
+}
+
+@keyframes sst-scan {
+    from { transform: translateX(-100%); }
+    to { transform: translateX(340%); }
+}
+
+@keyframes sst-ping {
+    30% { box-shadow: 0 0 0 4px color-mix(in oklab, var(--sst-sec, var(--sst-major)) 30%, transparent); }
+}
+
+@keyframes sst-flash {
+    from { background: color-mix(in oklab, var(--sst-major) 16%, transparent); }
+    to { background: transparent; }
+}
+
+@keyframes sst-critical-glow {
+    50% { box-shadow: 0 0 0 6px color-mix(in oklab, var(--sst-major) 25%, transparent), 0 6px 18px -6px var(--sst-major); }
+}
+
+@keyframes sst-blink {
+    50% { opacity: .2; }
+}
+
+@keyframes sst-spin {
+    to { transform: rotate(1turn); }
+}
+
+@keyframes sst-ring {
+    from { transform: scale(1); opacity: .6; }
+    to { transform: scale(1.45); opacity: 0; }
+}
+
+@keyframes sst-pulse {
+    from { transform: scale(1); opacity: .7; }
+    to { transform: scale(2.6); opacity: 0; }
+}
+
+@keyframes sst-shimmer {
+    from { background-position: -100% 0, 0 0; }
+    to { background-position: 200% 0, 0 0; }
+}
+
+@media (max-width: 575.98px) {
+    .sst .sst-hero {
+        padding: 1.15rem;
+    }
+
+    .sst .sst-hero-title {
+        font-size: 1.25rem;
+    }
+
+    .sst .sst-legend {
+        margin-inline-start: 0;
+    }
+
+    .sst .sst-search {
+        max-inline-size: none;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    dialog.sst-dialog,
+    dialog.sst-dialog::backdrop,
+    .sst *,
+    .sst *::before,
+    .sst *::after {
+        animation: none !important;
+        transition: none !important;
+    }
+}
+
+/* ---------- buttons: one size for <button> and <a>, pointer on everything clickable ---------- */
+.sst .sst-refresh {
+    font-family: inherit;
+    font-size: .8125rem;
+    line-height: 1.25;
+    white-space: nowrap;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.sst :where(button, [role="button"], [role="menuitem"], a[href], summary, label:has(input:not([type="text"], [type="search"], [type="datetime-local"]))):not(:disabled) {
+    cursor: pointer;
+}
+
+.sst :where(button:disabled) {
+    cursor: not-allowed;
+}
+
+.sst .sst-bar {
+    cursor: default;
+}
+
+/* ---------- hero: the same layout while loading and after ---------- */
+.sst .sst-hero-main {
+    flex: 1 1 20rem;
+}
+
+.sst .sst-hero-actions {
+    flex: 0 1 auto;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+}
+
+.sst .sst-countdown {
+    min-inline-size: 7.5rem;
+    text-align: end;
+}
+
+/* ---------- tablet ---------- */
+@media (max-width: 991.98px) {
+    .sst .sst-hero {
+        padding: 1.25rem 1.35rem;
+    }
+
+    .sst .sst-hero-actions {
+        flex: 1 1 100%;
+        justify-content: flex-start;
+    }
+
+    .sst .sst-countdown {
+        order: 10;
+        min-inline-size: 0;
+        margin-inline-start: auto;
+    }
+
+    .sst .sst-kpis {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .sst .sst-toolbar > .sst-segmented {
+        overflow-x: auto;
+        max-inline-size: 100%;
+        scrollbar-width: none;
+    }
+
+    .sst .sst-search {
+        max-inline-size: none;
+    }
+
+    .sst .sst-legend {
+        flex: 1 1 100%;
+        margin-inline-start: 0;
+    }
+}
+
+/* ---------- phone ---------- */
+@media (max-width: 575.98px) {
+    .sst .sst-hero {
+        gap: .9rem;
+        padding: 1rem;
+    }
+
+    .sst .sst-hero-icon {
+        inline-size: 2.6rem;
+        block-size: 2.6rem;
+        font-size: 1.05rem;
+    }
+
+    .sst .sst-hero-actions {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: .5rem;
+    }
+
+    .sst .sst-hero-actions .sst-refresh {
+        justify-content: center;
+        min-block-size: 2.5rem;
+    }
+
+    .sst .sst-hero-actions .sst-refresh span {
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .sst .sst-countdown {
+        grid-column: 1 / -1;
+        order: 10;
+        text-align: center;
+    }
+
+    .sst .sst-kpis {
+        gap: .6rem;
+    }
+
+    .sst .sst-kpi {
+        padding: .75rem .85rem;
+    }
+
+    .sst .sst-kpi-value {
+        font-size: 1.25rem;
+    }
+
+    .sst .sst-toolbar > .sst-segmented,
+    .sst .sst-search {
+        flex: 1 1 100%;
+    }
+
+    .sst .sst-segment {
+        flex: 1 0 auto;
+        justify-content: center;
+        padding-inline: .7rem;
+    }
+
+    .sst .sst-group-head {
+        flex-wrap: wrap;
+        padding: .75rem 1rem;
+    }
+
+    .sst .sst-group-summary {
+        margin-inline-start: auto;
+    }
+
+    .sst .sst-component-head {
+        flex-wrap: wrap;
+        row-gap: .25rem;
+    }
+
+    .sst .sst-component-name {
+        flex: 1 1 60%;
+    }
+
+    .sst .sst-component-uptime {
+        order: 5;
+        flex: 1 1 100%;
+        padding-inline-start: 1.1rem;
+    }
+
+    .sst .sst-panel-head,
+    .sst .sst-panel-body {
+        padding-inline: 1rem;
+    }
+
+    .sst .sst-incident-head {
+        row-gap: .25rem;
+    }
+
+    /* The detail dialog fills the screen. */
+    dialog.sst-dialog {
+        inline-size: 100vw;
+        max-block-size: 100dvh;
+        block-size: 100dvh;
+        border-radius: 0;
+    }
+
+    dialog.sst-dialog > div {
+        max-block-size: 100dvh;
+        block-size: 100dvh;
+    }
+
+    .sst-toasts {
+        inset-inline: 1rem;
+        align-items: stretch;
+    }
+}
+
+/* Touch screens: bigger tap targets. */
+@media (pointer: coarse) {
+    .sst .sst-component-menu {
+        inline-size: 2.25rem;
+        block-size: 2.25rem;
+    }
+
+    .sst .sst-segment {
+        min-block-size: 2.25rem;
+    }
+}

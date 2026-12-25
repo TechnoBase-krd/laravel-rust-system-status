@@ -1,0 +1,7 @@
+{# A field people never see or fill. A bot fills it and becomes a critical finding. #}
+{% if field %}
+    <div aria-hidden="true" style="position:absolute!important;inset-inline-start:-10000px!important;inline-size:1px;block-size:1px;overflow:hidden">
+        <label for="{{ field }}_{{ id }}">Leave this empty</label>
+        <input type="text" name="{{ field }}" id="{{ field }}_{{ id }}" value="" tabindex="-1" autocomplete="off">
+    </div>
+{% endif %}

@@ -1,0 +1,55 @@
+/* Source of public/tailwind.css. Build it with `resources/css/build.mjs` after a change to the views.
+   Every class has the prefix `tw:`, there is no global reset, and utilities are !important, so a
+   stylesheet of the application can't change the dialogs. */
+@layer theme, base, components, utilities;
+@import "tailwindcss/theme.css" layer(theme) prefix(tw);
+@import "tailwindcss/utilities.css" layer(utilities) important source(none);
+@source "../views";
+
+@custom-variant dark (&:where([data-theme=dark] *, .dark *));
+
+/* `hidden` must win over the !important display utilities: an !important rule in an
+   earlier layer (base) beats one in a later layer (utilities). */
+@layer base {
+    .sst [hidden],
+    .sst-ui[hidden],
+    .sst-ui [hidden] {
+        display: none !important;
+    }
+}
+
+/* Scoped reset for the dialogs, panels, menus and forms built with these utilities. */
+.sst-ui,
+.sst-ui *,
+.sst-ui *::before,
+.sst-ui *::after {
+    box-sizing: border-box;
+    border-width: 0;
+    border-style: solid;
+    border-color: var(--tw-color-gray-200, #e5e7eb);
+}
+
+.sst-ui :where(button, input, select, textarea) {
+    font: inherit;
+    color: inherit;
+    letter-spacing: inherit;
+    margin: 0;
+}
+
+.sst-ui :where(button) {
+    background: transparent;
+    cursor: pointer;
+}
+
+.sst-ui :where(h2, h3, h4, p, ol, ul, fieldset, legend) {
+    margin: 0;
+    padding: 0;
+}
+
+.sst-ui :where(ol, ul) {
+    list-style: none;
+}
+
+.sst-ui :where(table) {
+    border-collapse: collapse;
+}

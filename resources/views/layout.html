@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="{{ page.locale }}" dir="{{ 'rtl' if page.is_rtl else 'ltr' }}">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex, nofollow">
+    <title>{{ title }} · {{ page.brand }}</title>
+
+    {% if inline %}
+        <style>{{ css|safe }}</style>
+    {% else %}
+        <link rel="stylesheet" href="{{ vendor_asset("system-status", "icons.css") }}">
+        <link rel="stylesheet" href="{{ vendor_asset("system-status", "layout.css") }}">
+        <link rel="stylesheet" href="{{ vendor_asset("system-status", "status.css") }}">
+    {% endif %}
+    {% block styles %}{% endblock %}
+    {% for stylesheet in page.stylesheets %}
+        <link rel="stylesheet" href="{{ stylesheet }}">
+    {% endfor %}
+</head>
+<body class="sst-standalone">
+    {% if not inline %}
+    <header class="sst-bar" id="sstBar" data-level="loading">
+        <div class="sst-bar-inner">
+            <div class="sst-bar-start">
+                <a href="{{ page.back_url }}" class="sst-back" id="sstBack" aria-label="{{ t.back }}">
+                    <i class="fas {{ 'fa-arrow-right' if page.is_rtl else 'fa-arrow-left' }}" aria-hidden="true"></i>
+                    <span>{{ t.back }}</span>
+                </a>
+                <span class="sst-bar-divider" aria-hidden="true"></span>
+                <div class="sst-brand">
+                    <span class="sst-brand-mark" aria-hidden="true"><i class="fas fa-heartbeat"></i></span>
+                    <span class="sst-brand-text">
+                        <span class="sst-brand-name">{{ page.brand }}</span>
+                        <span class="sst-brand-page">{{ title }}</span>
+                    </span>
+                </div>
+            </div>
+
+            <div class="sst-live" aria-live="polite">
+                <span class="sst-ecg" aria-hidden="true">
+                    <svg viewBox="0 0 144 20" preserveAspectRatio="none">
+                        <path d="M0 10h18l4-6 5 13 5-16 4 9h36h18l4-6 5 13 5-16 4 9h36"/>
+                    </svg>
+                </span>
+                <span class="sst-pulse" aria-hidden="true"></span>
+                <span class="sst-live-text" id="sstBarText">{{ t.status_loading }}</span>
+            </div>
+        </div>
+    </header>
+    {% endif %}
+
+    <main class="sst-standalone-main">
+        {% block content %}{% endblock %}
+    </main>
+
+    {% block dialogs %}{% endblock %}
+
+    {% if not inline %}
+        <script src="{{ vendor_asset("system-status", "layout.js") }}" nonce="{{ csp_nonce() }}"></script>
+    {% endif %}
+    {% block scripts %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,68 @@
+/* The icons of the page, from Font Awesome Free 6.5.2 by @fontawesome (https://fontawesome.com).
+   License: SIL OFL 1.1 for the font, CC BY 4.0 for the icons. */
+@font-face {
+    font-family: "System Status Icons";
+    font-weight: 900;
+    font-display: block;
+    src: url("icons.woff2") format("woff2");
+}
+
+.fas {
+    display: inline-block;
+    font-family: "System Status Icons";
+    font-style: normal;
+    font-variant: normal;
+    font-weight: 900;
+    line-height: 1;
+    text-rendering: auto;
+    -webkit-font-smoothing: antialiased;
+}
+
+.fa-arrow-left::before { content: "\f060"; }
+.fa-arrow-right::before { content: "\f061"; }
+.fa-ban::before { content: "\f05e"; }
+.fa-bug::before { content: "\f188"; }
+.fa-bullhorn::before { content: "\f0a1"; }
+.fa-calendar-check::before { content: "\f274"; }
+.fa-chart-bar::before { content: "\f080"; }
+.fa-check::before { content: "\f00c"; }
+.fa-check-circle::before { content: "\f058"; }
+.fa-chevron-down::before { content: "\f078"; }
+.fa-chevron-left::before { content: "\f053"; }
+.fa-chevron-right::before { content: "\f054"; }
+.fa-circle-notch::before { content: "\f1ce"; }
+.fa-clipboard-check::before { content: "\f46c"; }
+.fa-clock::before { content: "\f017"; }
+.fa-coins::before { content: "\f51e"; }
+.fa-comment-dots::before { content: "\f4ad"; }
+.fa-copy::before { content: "\f0c5"; }
+.fa-database::before { content: "\f1c0"; }
+.fa-ellipsis-h::before { content: "\f141"; }
+.fa-exclamation::before { content: "\21"; }
+.fa-exclamation-circle::before { content: "\f06a"; }
+.fa-exclamation-triangle::before { content: "\f071"; }
+.fa-file-alt::before { content: "\f15c"; }
+.fa-file-csv::before { content: "\f6dd"; }
+.fa-file-pdf::before { content: "\f1c1"; }
+.fa-fingerprint::before { content: "\f577"; }
+.fa-gauge-high::before { content: "\f625"; }
+.fa-heartbeat::before { content: "\f21e"; }
+.fa-key::before { content: "\f084"; }
+.fa-lightbulb::before { content: "\f0eb"; }
+.fa-network-wired::before { content: "\f6ff"; }
+.fa-paper-plane::before { content: "\f1d8"; }
+.fa-pen::before { content: "\f304"; }
+.fa-plane-departure::before { content: "\f5b0"; }
+.fa-print::before { content: "\f02f"; }
+.fa-robot::before { content: "\f544"; }
+.fa-rocket::before { content: "\f135"; }
+.fa-search::before { content: "\f002"; }
+.fa-shield-alt::before, .fa-shield-halved::before { content: "\f3ed"; }
+.fa-skull-crossbones::before { content: "\f714"; }
+.fa-spider::before { content: "\f717"; }
+.fa-sync-alt::before { content: "\f2f1"; }
+.fa-syringe::before { content: "\f48e"; }
+.fa-times::before { content: "\f00d"; }
+.fa-tools::before { content: "\f7d9"; }
+.fa-user-lock::before { content: "\f502"; }
+.fa-user-shield::before { content: "\f505"; }

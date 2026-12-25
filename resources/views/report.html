@@ -1,0 +1,183 @@
+{% extends "system-status::layout" %}
+
+{% block styles %}
+    {% if not inline %}
+        <link rel="stylesheet" href="{{ vendor_asset("system-status", "report.css") }}">
+    {% endif %}
+{% endblock %}
+
+{% block content %}
+    <div class="content sst sst-report">
+        {# Hero: brand colour, month and the report actions #}
+        <section class="sst-hero" style="--sst-tone: var(--sst-accent);">
+            <div class="sst-hero-main">
+                <span class="sst-hero-icon" aria-hidden="true"><i class="fas fa-file-alt"></i></span>
+                <div class="sst-hero-text">
+                    <span class="sst-hero-eyebrow">{{ report.app }} · {{ t.status_report_title }}</span>
+                    <h2 class="sst-hero-title">{{ report.month_label }}</h2>
+                    <p class="sst-hero-meta">{{ generated }}</p>
+                </div>
+            </div>
+            {% if links %}
+                <div class="sst-hero-actions">
+                    <a class="sst-refresh" href="{{ links.previous }}" aria-label="{{ t.status_report_previous }}">
+                        <i class="fas fa-chevron-left" aria-hidden="true"></i>
+                    </a>
+                    <input class="sst-month" type="month" id="sstMonth" value="{{ report.month }}" max="{{ current }}"
+                           aria-label="{{ t.status_report_month }}" data-url="{{ links.template }}">
+                    <a class="sst-refresh" href="{{ links.next or '#' }}" aria-disabled="{{ 'false' if links.next else 'true' }}"
+                       aria-label="{{ t.status_report_next }}">
+                        <i class="fas fa-chevron-right" aria-hidden="true"></i>
+                    </a>
+                    <a class="sst-refresh" href="{{ links.csv }}"><i class="fas fa-file-csv" aria-hidden="true"></i><span>CSV</span></a>
+                    <a class="sst-refresh" href="{{ links.pdf }}"><i class="fas fa-file-pdf" aria-hidden="true"></i><span>PDF</span></a>
+                    <button type="button" class="sst-refresh" id="sstPrint"><i class="fas fa-print" aria-hidden="true"></i><span>{{ t.status_report_print }}</span></button>
+                </div>
+            {% endif %}
+        </section>
+
+        {# Key numbers, like the page's KPI cards #}
+        <div class="sst-kpis">
+            <div class="sst-kpi" data-tone="{{ average_tone }}">
+                <span class="sst-kpi-label">{{ t.status_report_average }}</span>
+                <strong class="sst-kpi-value tone-{{ average_tone }}">{{ average }}</strong>
+                <span class="sst-kpi-sub">{{ components_count }}])</span>
+            </div>
+            <div class="sst-kpi" data-tone="{{ sla_tone }}">
+                <span class="sst-kpi-label">{{ t.status_report_sla }}</span>
+                <strong class="sst-kpi-value tone-{{ sla_tone }}">{% if report.with_target %}{{ met }} / {{ report.with_target }}{% else %}—{% endif %}</strong>
+                <span class="sst-kpi-sub">{{ t.status_report_sla_met if report.with_target else t.status_report_no_targets }}</span>
+            </div>
+            {% set incident_tone = 'warn' if report.incident_count else 'ok' %}
+            <div class="sst-kpi" data-tone="{{ incident_tone }}">
+                <span class="sst-kpi-label">{{ t.status_incidents }}</span>
+                <strong class="sst-kpi-value tone-{{ incident_tone }}">{{ report.incident_count }}</strong>
+                <span class="sst-kpi-sub">
+                    {% if report.deploy_count %}
+                        {{ deploys }}
+                    {% else %}
+                        {{ t.status_report_in_month }}
+                    {% endif %}
+                </span>
+            </div>
+            {% set down_tone = 'bad' if report.outage_minutes else 'ok' %}
+            <div class="sst-kpi" data-tone="{{ down_tone }}">
+                <span class="sst-kpi-label">{{ t.status_report_downtime }}</span>
+                <strong class="sst-kpi-value tone-{{ down_tone }}">{{ downtime }}</strong>
+                <span class="sst-kpi-sub">{{ maintenance }}</span>
+            </div>
+        </div>
+
+        {# Components #}
+        <section class="sst-panel">
+            <header class="sst-panel-head">
+                <h3 class="sst-panel-title">{{ t.status_report_components }}</h3>
+                <ul class="sst-legend">
+                    <li><span class="sst-swatch lvl-ok"></span>{{ t.status_operational }}</li>
+                    <li><span class="sst-swatch lvl-degraded"></span>{{ t.status_degraded }}</li>
+                    <li><span class="sst-swatch lvl-partial"></span>{{ t.status_overall_partial }}</li>
+                    <li><span class="sst-swatch lvl-major"></span>{{ t.status_major_outage }}</li>
+                    <li><span class="sst-swatch lvl-maintenance"></span>{{ t.status_maintenance }}</li>
+                    <li><span class="sst-swatch lvl-none"></span>{{ t.status_no_data }}</li>
+                </ul>
+            </header>
+            <div style="overflow-x: auto;">
+                <table class="sst-table">
+                    <thead>
+                    <tr>
+                        <th>{{ t.status_form_component }}</th>
+                        <th>{{ t.status_report_day_by_day }}</th>
+                        <th>{{ t.status_report_uptime }}</th>
+                        <th>{{ t.status_report_sla }}</th>
+                        <th class="sst-num">{{ t.status_report_downtime }}</th>
+                        <th class="sst-num">{{ t.status_maintenance }}</th>
+                        <th class="sst-num">{{ t.status_incidents }}</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    {% for group in groups %}
+                        <tr class="sst-report-group"><td colspan="7">{{ group.label }}</td></tr>
+                        {% for row in group.rows %}
+                            <tr>
+                                <td class="sst-report-name">{{ row.line.label }}</td>
+                                <td class="sst-strip">{% for day in row.line.days %}<i class="lvl-{{ day.level }}" title="{{ report.month }}-{{ '%02d'|format(day.day) }}"></i>{% endfor %}</td>
+                                <td class="sst-report-uptime">
+                                    <span class="sst-report-pct tone-{{ row.tone }}">{{ row.uptime }}</span>
+                                    <div class="sst-report-bar">
+                                        <span class="sst-report-fill tone-{{ row.tone }}" style="width: {{ row.width }}%"></span>
+                                        {% if row.target_at is not none %}
+                                            <span class="sst-report-target" style="inset-inline-start: {{ row.target_at }}%; left: {{ row.target_at }}%"
+                                                  title="{{ t.status_sla_target|replace(':target', row.line.target) }}"></span>
+                                        {% endif %}
+                                    </div>
+                                </td>
+                                <td>
+                                    {% if row.line.met is true %}
+                                        <span class="sst-pill" data-status="operational">✓ {{ row.target }}</span>
+                                    {% elif row.line.met is false %}
+                                        <span class="sst-pill" data-status="major_outage">✗ {{ row.target }}</span>
+                                    {% else %}
+                                        <span class="sst-pill" data-status="not_configured">{{ row.target }}</span>
+                                    {% endif %}
+                                </td>
+                                <td class="sst-num {% if row.line.outage_minutes %}tone-bad{% endif %}">{{ row.outage }}</td>
+                                <td class="sst-num">{{ row.maintenance }}</td>
+                                <td class="sst-num">{{ row.line.incidents or '—' }}</td>
+                            </tr>
+                        {% endfor %}
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        {# Incidents of the month, like the page's incident list #}
+        <section class="sst-panel">
+            <header class="sst-panel-head">
+                <h3 class="sst-panel-title">{{ t.status_report_incidents_title }}</h3>
+            </header>
+            <div class="sst-panel-body">
+                {% for incident in report.incidents %}
+                    <article class="sst-incident" data-status="{{ incident.severity }}" data-ongoing="{{ '0' if incident.resolved_at else '1' }}">
+                        <span class="sst-incident-marker" aria-hidden="true"></span>
+                        <div class="sst-incident-body">
+                            <div class="sst-incident-head">
+                                <strong class="sst-incident-component">{{ incident.component }}</strong>
+                                <span class="sst-pill" data-status="{{ incident.severity }}">{{ incident.severity_label }}</span>
+                                <span class="sst-incident-state">{{ t.status_resolved if incident.resolved_at else t.status_ongoing }}</span>
+                            </div>
+                            {% if incident.title %}
+                                <p class="sst-incident-title">{{ incident.title }}</p>
+                            {% endif %}
+                            <small class="sst-incident-time">
+                                {{ incident.started_at }} → {{ incident.resolved_at or '…' }} · {{ incident.duration }}
+                                {% if incident.after_deploy %}
+                                    · {{ t.status_report_after_deploy|replace(':version', incident.after_deploy) }}
+                                {% endif %}
+                                {% if incident.affected_by %}
+                                    · {{ t.status_report_affected_by|replace(':component', incident.affected_by) }}
+                                {% endif %}
+                            </small>
+                            {% if incident.postmortem %}
+                                <div class="sst-postmortem">
+                                    <strong>{{ t.status_postmortem }}</strong>
+                                    <p>{{ incident.postmortem }}</p>
+                                </div>
+                            {% endif %}
+                        </div>
+                    </article>
+                {% else %}
+                    <p class="sst-empty-state"><i class="fas fa-check-circle" aria-hidden="true"></i><span>{{ t.status_report_no_incidents }}</span></p>
+                {% endfor %}
+            </div>
+        </section>
+
+        <p class="sst-report-footnote">{{ t.status_report_footnote }}</p>
+    </div>
+{% endblock %}
+
+{% block scripts %}
+    {% if links %}
+        <script src="{{ vendor_asset("system-status", "report.js") }}" nonce="{{ csp_nonce() }}"></script>
+    {% endif %}
+{% endblock %}
