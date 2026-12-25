@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased (0.1.0)
+## 0.1.0 (2026-12-25)
 
 The first version: the features of
 [technobase/laravel-system-status](https://github.com/TechnoBase-krd/laravel-system-status) for Laravel for
